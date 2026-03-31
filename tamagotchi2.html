@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🥚 EGG WORLD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Sarabun:wght@400;600;700&display=swap');
+
+:root {
+  --bg1: #ffecd2;
+  --bg2: #fcb69f;
+  --shell: #fff8f0;
+  --shell2: #ffe0c8;
+  --screen-bg: #e8f4f8;
+  --screen-border: #b8d4e8;
+  --accent: #ff6b6b;
+  --accent2: #ffd93d;
+  --accent3: #6bcb77;
+  --accent4: #4d96ff;
+  --text-dark: #2d1a0e;
+  --text-mid: #7a4f2e;
+  --btn-shadow: rgba(0,0,0,0.18);
+  --bar-bg: #dceef5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+body {
+  min-height: 100dvh;
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Nunito', 'Sarabun', sans-serif;
+  overflow: hidden;
+}
+
+/* Floating bubbles background */
+.bubble {
+  position: fixed;
+  border-radius: 50%;
+  opacity: 0.12;
+  pointer-events: none;
+  animation: bubbleFloat linear infinite;
+}
+@keyframes bubbleFloat {
+  0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+  10% { opacity: 0.12; }
+  90% { opacity: 0.12; }
+  100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+}
+
+.device {
+  width: 320px;
+  background: linear-gradient(160deg, #fff8f0 0%, #ffe8d0 60%, #ffd4b0 100%);
+  border-radius: 40px 40px 70px 70px;
+  padding: 18px 20px 28px;
+  box-shadow:
+    0 0 0 3px #ffcca0,
+    0 0 0 6px #ffb880,
+    0 30px 60px rgba(200,100,50,0.3),
+    inset 0 2px 0 rgba(255,255,255,0.8);
+  position: relative;
+}
+
+.top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.keyhole { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg,#ddd,#aaa); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+.brand-top { font-size: 9px; font-weight: 900; color: #e07040; letter-spacing: 3px; text-transform: uppercase; }
+
+/* SCREEN */
+.screen-outer {
+  background: linear-gradient(135deg, #aaccdd, #88bbcc);
+  border-radius: 20px;
+  padding: 4px;
+  margin-bottom: 18px;
+  box-shadow:
+    0 4px 20px rgba(100,150,200,0.4),
+    inset 0 -2px 4px rgba(255,255,255,0.4);
+}
+.screen {
+  background: var(--screen-bg);
+  border-radius: 16px;
+  height: 230px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Stats */
+.stats-top {
+  padding: 8px 10px 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+  background: rgba(255,255,255,0.5);
+  border-bottom: 1px solid rgba(180,210,230,0.4);
+}
+.stat-line { display: flex; align-items: center; gap: 4px; }
+.stat-icon { font-size: 9px; }
+.stat-track { flex:1; height: 7px; background: var(--bar-bg); border-radius: 10px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease, background 0.5s; }
+
+/* Pet display */
+.pet-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.pet-emoji {
+  font-size: 60px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+  transition: transform 0.3s;
+  position: relative;
+  z-index: 2;
+  cursor: default;
+}
+
+.pet-emoji.bounce-anim { animation: bounceAnim 0.5s ease; }
+@keyframes bounceAnim {
+  0%,100%{transform:translateY(0) scale(1);}
+  25%{transform:translateY(-18px) scale(1.1);}
+  60%{transform:translateY(-8px) scale(1.05);}
+}
+.pet-emoji.shake-anim { animation: shakeAnim 0.4s ease; }
+@keyframes shakeAnim {
+  0%,100%{transform:rotate(0);}
+  20%{transform:rotate(-8deg);}
+  40%{transform:rotate(8deg);}
+  60%{transform:rotate(-5deg);}
+  80%{transform:rotate(5deg);}
+}
+.pet-emoji.feed-anim { animation: feedAnim 0.6s ease; }
+@keyframes feedAnim {
+  0%,100%{transform:scale(1);}
+  30%{transform:scale(1.2);}
+  60%{transform:scale(0.95);}
+}
+.pet-emoji.sleep-anim { animation: none; filter: drop-shadow(0 4px 8px rgba(100,100,200,0.3)); opacity: 0.7; }
+.pet-emoji.sick-anim { animation: sickAnim 1s ease-in-out infinite; filter: drop-shadow(0 0 8px #88ff00) saturate(0.4); }
+@keyframes sickAnim { 0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(3deg);} }
+
+.float-icons {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.float-icon {
+  position: absolute;
+  font-size: 18px;
+  animation: floatUp 1s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes floatUp {
+  0%{transform:translateY(0) scale(1);opacity:1;}
+  100%{transform:translateY(-60px) scale(0.5);opacity:0;}
+}
+
+.zzz {
+  position: absolute;
+  top: 8px; right: 30%;
+  font-size: 12px;
+  color: #99aadd;
+  font-weight: 900;
+  animation: zzzFloat 2s ease-in-out infinite;
+}
+@keyframes zzzFloat {
+  0%{transform:translate(0,0);opacity:0;}
+  30%{opacity:1;}
+  100%{transform:translate(16px,-28px);opacity:0;}
+}
+
+/* Poop decorations */
+.poop-row {
+  position: absolute;
+  bottom: 4px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  padding: 0 8px;
+}
+
+/* Message */
+.msg-box {
+  position: absolute;
+  bottom: 26px;
+  left: 10px; right: 10px;
+  background: rgba(255,255,255,0.85);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 9px;
+  font-family: 'Sarabun', sans-serif;
+  font-weight: 600;
+  color: #4a2f10;
+  text-align: center;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  display: none;
+}
+
+/* Stage badge */
+.stage-badge {
+  position: absolute;
+  top: 6px; right: 8px;
+  font-size: 7px;
+  font-family: 'Sarabun', sans-serif;
+  font-weight: 700;
+  background: rgba(255,200,100,0.85);
+  color: #7a3000;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+/* Age */
+.age-label {
+  position: absolute;
+  top: 6px; left: 8px;
+  font-size: 7px;
+  font-family: 'Sarabun', sans-serif;
+  color: #8aaabb;
+  font-weight: 600;
+}
+
+/* Species preview */
+.species-hint {
+  position: absolute;
+  bottom: 4px; right: 8px;
+  font-size: 9px;
+  opacity: 0.5;
+}
+
+/* HATCH SCREEN */
+.hatch-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fff9e8, #ffe8c8);
+  z-index: 20;
+  border-radius: 16px;
+  gap: 10px;
+}
+.egg-big { font-size: 72px; animation: eggWobble 0.9s ease-in-out infinite; }
+@keyframes eggWobble {
+  0%,100%{transform:rotate(-6deg) scale(1);}
+  50%{transform:rotate(6deg) scale(1.04);}
+}
+.hatch-title { font-size: 11px; font-weight: 900; color: #e07040; letter-spacing: 1px; }
+.hatch-sub { font-size: 9px; font-family: 'Sarabun',sans-serif; color: #c08060; }
+.tap-hint { font-size: 8px; color: #e07040; animation: blink 1s ease-in-out infinite; font-family: 'Sarabun',sans-serif; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* DEATH SCREEN */
+.death-screen {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(30,10,0,0.93);
+  border-radius: 16px;
+  z-index: 30;
+  gap: 6px;
+}
+.death-screen.show { display: flex; }
+.death-skull { font-size: 44px; animation: skullPulse 1s ease-in-out infinite; }
+@keyframes skullPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.9);} }
+.death-msg { font-size: 8px; font-family: 'Sarabun',sans-serif; color: #ffaaaa; text-align: center; line-height: 2; }
+.death-age { font-size: 7px; color: #888; font-family: 'Sarabun',sans-serif; }
+.restart-btn {
+  margin-top: 6px;
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #ff6b6b, #ee4444);
+  border: none; border-radius: 20px;
+  font-family: 'Nunito', sans-serif; font-size: 10px; font-weight: 900;
+  color: #fff; cursor: pointer;
+  box-shadow: 0 4px 0 #aa2222, 0 6px 12px rgba(200,0,0,0.3);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.restart-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #aa2222; }
+
+/* EVOLVE SCREEN */
+.evolve-screen {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(255,240,200,0.97);
+  border-radius: 16px;
+  z-index: 25;
+  gap: 8px;
+}
+.evolve-screen.show { display: flex; }
+.evolve-sparkle { font-size: 28px; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.evolve-pet { font-size: 64px; animation: evolvePop 0.6s ease-out; }
+@keyframes evolvePop { 0%{transform:scale(0);} 70%{transform:scale(1.2);} 100%{transform:scale(1);} }
+.evolve-label { font-size: 9px; font-weight: 900; color: #e07040; }
+.evolve-name { font-size: 14px; font-weight: 900; color: #2d1a0e; font-family: 'Sarabun',sans-serif; }
+.evolve-ok {
+  padding: 8px 24px;
+  background: linear-gradient(135deg, #ffd93d, #ffb800);
+  border: none; border-radius: 20px;
+  font-family: 'Nunito', sans-serif; font-size: 10px; font-weight: 900;
+  color: #7a4000; cursor: pointer;
+  box-shadow: 0 4px 0 #aa7000;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.evolve-ok:active { transform: translateY(3px); box-shadow: 0 1px 0 #aa7000; }
+
+/* BUTTONS */
+.btn-zone {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn-row { display: flex; justify-content: center; gap: 10px; }
+.action-btn {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  cursor: pointer;
+}
+.btn-circle {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  border: none;
+  font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+  position: relative;
+  box-shadow: 0 5px 0 var(--s), 0 7px 14px rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+.btn-circle:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--s) !important; }
+
+.btn-feed   { background: linear-gradient(145deg,#6bcb77,#4aaa55); --s:#2a7a33; }
+.btn-play   { background: linear-gradient(145deg,#4d96ff,#2277ee); --s:#1155aa; }
+.btn-clean  { background: linear-gradient(145deg,#ffd93d,#ffb800); --s:#aa7000; }
+.btn-sleep  { background: linear-gradient(145deg,#c77dff,#9944ee); --s:#6622aa; }
+.btn-heal   { background: linear-gradient(145deg,#ff6b6b,#ee3333); --s:#aa1111; }
+.btn-dna    { background: linear-gradient(145deg,#00d4aa,#00a888); --s:#006655; }
+
+.btn-lbl { font-size: 7px; font-family: 'Sarabun',sans-serif; font-weight: 700; color: #7a4f2e; }
+
+.brand-bottom { text-align:center; font-size: 8px; font-weight: 900; color: #e09060; letter-spacing:3px; margin-top:8px; }
+
+/* DNA indicator */
+.dna-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 16px; height: 16px;
+  background: #00d4aa;
+  border-radius: 50%;
+  font-size: 9px;
+  display: flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Background bubbles -->
+<script>
+for(let i=0;i<8;i++){
+  const b=document.createElement('div');
+  b.className='bubble';
+  const s=Math.random()*80+40;
+  b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${['#ffb880','#ff9a9e','#ffd93d','#6bcb77'][i%4]};animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*8}s;`;
+  document.body.prepend(b);
+}
+</script>
+
+<div class="device">
+  <div class="top-strip">
+    <div class="keyhole"></div>
+    <div class="brand-top">EGG WORLD</div>
+    <div class="keyhole"></div>
+  </div>
+
+  <div class="screen-outer">
+    <div class="screen" id="screen">
+
+      <!-- STATS -->
+      <div class="stats-top" id="statsTop" style="display:none">
+        <div class="stat-line">
+          <span class="stat-icon">🍖</span>
+          <div class="stat-track"><div class="stat-fill" id="barHunger" style="width:100%;background:#6bcb77"></div></div>
+        </div>
+        <div class="stat-line">
+          <span class="stat-icon">😊</span>
+          <div class="stat-track"><div class="stat-fill" id="barHappy" style="width:100%;background:#4d96ff"></div></div>
+        </div>
+        <div class="stat-line">
+          <span class="stat-icon">🧼</span>
+          <div class="stat-track"><div class="stat-fill" id="barClean" style="width:100%;background:#ffd93d"></div></div>
+        </div>
+        <div class="stat-line">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-track"><div class="stat-fill" id="barEnergy" style="width:100%;background:#c77dff"></div></div>
+        </div>
+      </div>
+
+      <!-- PET AREA -->
+      <div class="pet-stage" id="petStage" style="display:none">
+        <div class="age-label" id="ageLabel"></div>
+        <div class="stage-badge" id="stageBadge"></div>
+        <div class="float-icons" id="floatLayer"></div>
+        <div class="zzz" id="zzzEl" style="display:none">z z z</div>
+        <div class="pet-emoji" id="petEmoji"></div>
+        <div class="poop-row" id="poopRow"></div>
+        <div class="species-hint" id="speciesHint"></div>
+      </div>
+
+      <div class="msg-box" id="msgBox"></div>
+
+      <!-- HATCH SCREEN -->
+      <div class="hatch-screen" id="hatchScreen">
+        <div class="egg-big">🥚</div>
+        <div class="hatch-title">EGG WORLD</div>
+        <div class="hatch-sub">แตะเพื่อฟักไข่!</div>
+        <div class="tap-hint">▼ กดตรงนี้ ▼</div>
+      </div>
+
+      <!-- DEATH SCREEN -->
+      <div class="death-screen" id="deathScreen">
+        <div class="death-skull">💀</div>
+        <div class="death-msg" id="deathMsg">สัตว์เลี้ยงของคุณ<br>จากไปแล้ว...</div>
+        <div class="death-age" id="deathAge"></div>
+        <button class="restart-btn" onclick="restartGame()">🥚 ฟักใหม่!</button>
+      </div>
+
+      <!-- EVOLVE SCREEN -->
+      <div class="evolve-screen" id="evolveScreen">
+        <div class="evolve-sparkle">✨</div>
+        <div class="evolve-pet" id="evolveEmoji"></div>
+        <div class="evolve-label" id="evolveLabel">เติบโตแล้ว!</div>
+        <div class="evolve-name" id="evolveName"></div>
+        <button class="evolve-ok" onclick="closeEvolve()">ยอดเยี่ยม! 🎉</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-zone" id="btnZone">
+    <div class="btn-row">
+      <div class="action-btn" onclick="doFeed()">
+        <button class="btn-circle btn-feed">🍖</button>
+        <div class="btn-lbl">ให้อาหาร</div>
+      </div>
+      <div class="action-btn" onclick="doPlay()">
+        <button class="btn-circle btn-play">🎮</button>
+        <div class="btn-lbl">เล่นด้วย</div>
+      </div>
+      <div class="action-btn" onclick="doClean()">
+        <button class="btn-circle btn-clean">🧹</button>
+        <div class="btn-lbl">ทำความสะอาด</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <div class="action-btn" onclick="doSleep()">
+        <button class="btn-circle btn-sleep">💤</button>
+        <div class="btn-lbl">นอนหลับ</div>
+      </div>
+      <div class="action-btn" onclick="doHeal()">
+        <button class="btn-circle btn-heal">💊</button>
+        <div class="btn-lbl">รักษา</div>
+      </div>
+      <div class="action-btn" id="dnaBtn" onclick="doDNA()" style="display:none">
+        <button class="btn-circle btn-dna" style="position:relative">🧬<div class="dna-badge" id="dnaBadge">!</div></button>
+        <div class="btn-lbl">กระตุ้น DNA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="brand-bottom">✦ EGG WORLD ✦</div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const LINES = {
+  dog:    { hatch:'🐶', adult:['🐕','🐩','🦮','🐕‍🦺'], name:'สายพันธุ์สุนัข', hatchName:'ลูกหมาน้อย' },
+  cat:    { hatch:'🐱', adult:['🐈','🐅','🐆'], name:'สายพันธุ์แมว', hatchName:'ลูกแมวน้อย' },
+  bear:   { hatch:'🐻', adult:['🐻‍❄️','🐼','🐨','🦁','🐲'], name:'สายพันธุ์หมี/สิงห์', hatchName:'ลูกหมีน้อย' },
+  monkey: { hatch:'🐵', adult:['🐒','🦧','🦍','🧸','🦖'], name:'สายพันธุ์ลิง', hatchName:'ลูกลิงน้อย' },
+  hamster:{ hatch:'🐹', adult:['🦨','🦔','🐿️','🦫','🦝','🦥'], name:'สายพันธุ์สัตว์เล็ก', hatchName:'ลูกแฮมสเตอร์' },
+  mouse:  { hatch:'🐭', adult:['🐁','🐀','🐇'], name:'สายพันธุ์หนู/กระต่าย', hatchName:'ลูกหนูน้อย' },
+  bird:   { hatch:'🐦', adult:['🐦‍⬛','🦉','🦜','🦃','🦤','🦩','🦅','🐦‍🔥'], name:'สายพันธุ์นก', hatchName:'ลูกนกน้อย' },
+  penguin:{ hatch:'🐧', adult:['🪿','🦆','🐓','🦢','🦚'], name:'สายพันธุ์นกน้ำ', hatchName:'ลูกเพนกวิน' },
+  bug:    { hatch:'🐛', adult:['🐜','🦟','🦋','🪰','🦗','🪲','🐞','🪳'], name:'สายพันธุ์แมลง', hatchName:'ตัวหนอนน้อย' },
+  jellyfish:{ hatch:'🪼', adult:['🐠','🐟','🐡','🦈','🐬','🐋','🐳'], name:'สายพันธุ์ทะเล', hatchName:'ลูกแมงกะพรุน' },
+  shrimp: { hatch:'🦐', adult:['🦞','🦀','🐙','🦑','🦂','🐉'], name:'สายพันธุ์สัตว์ทะเล/มังกร', hatchName:'ลูกกุ้งน้อย' },
+  worm:   { hatch:'🪱', adult:['🐍','🦎','🐌','🐢'], name:'สายพันธุ์เลื้อยคลาน', hatchName:'ลูกหนอนน้อย' },
+  humanM: { hatch:'👶🏻', child:'👼🏻', teen:'👦🏻', adult:['🥷🏻','🧑🏻‍⚕️','🧑🏻‍🚀','👨🏻‍🚒','🧙🏻'], adultDNA:['🧛🏻','🧜🏻‍♂️','🧚🏻','🧞','🧝🏻','🦸🏻'], name:'มนุษย์ชาย', hatchName:'ทารกชาย', isHuman:true },
+  humanF: { hatch:'👶🏻', child:'👼🏻', teen:'👩🏻', adult:['🦹🏻‍♀️','👩🏼‍🔬','👩🏻‍🚀','👩🏻‍🚒','🧙🏻‍♀️'], adultDNA:['🧜🏻‍♀️','🧚🏻‍♀️','🧞‍♀️','🧛🏻‍♀️','🦸🏻‍♀️','🧝🏻‍♀️'], name:'มนุษย์หญิง', hatchName:'ทารกหญิง', isHuman:true },
+  alien:  { hatch:'🛸', adult:['👾','👽'], name:'สายพันธุ์ต่างดาว', hatchName:'ยานต่างดาว', isAlien:true },
+};
+
+// ===================== STATE =====================
+let G = {};
+
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function pick(obj){ const k=Object.keys(obj); return k[Math.floor(Math.random()*k.length)]; }
+
+function initGame() {
+  const lineKey = pick(LINES);
+  const line = LINES[lineKey];
+  G = {
+    alive: false,
+    hatched: false,
+    lineKey,
+    line,
+    stage: 'egg',  // egg -> hatch -> child/teen -> adult
+    currentEmoji: '🥚',
+    adultEmoji: null,
+    dnaUsed: false,
+    hunger: 100, happy: 100, clean: 100, energy: 100,
+    sick: false, sleeping: false,
+    poops: 0,
+    ticks: 0,
+    tickInterval: null,
+    showDNA: line.isHuman || false,
+  };
+}
+
+// ===================== UI HELPERS =====================
+function setEmoji(e){ document.getElementById('petEmoji').textContent = e; G.currentEmoji = e; }
+
+function flash(emoji, x, y) {
+  const layer = document.getElementById('floatLayer');
+  const el = document.createElement('div');
+  el.className = 'float-icon';
+  el.textContent = emoji;
+  el.style.left = (x||40+Math.random()*20)+'%';
+  el.style.bottom = (y||40+Math.random()*20)+'%';
+  layer.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+let msgTimer = null;
+function showMsg(txt, dur=3000) {
+  const box = document.getElementById('msgBox');
+  box.textContent = txt;
+  box.style.display = 'block';
+  if(msgTimer) clearTimeout(msgTimer);
+  msgTimer = setTimeout(()=>{box.style.display='none';},dur);
+}
+
+function animPet(cls) {
+  const el = document.getElementById('petEmoji');
+  el.classList.remove('bounce-anim','shake-anim','feed-anim','sleep-anim','sick-anim');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  if(cls !== 'sleep-anim' && cls !== 'sick-anim')
+    setTimeout(()=>el.classList.remove(cls), 1500);
+}
+
+function updateBars() {
+  const bars = [
+    { id:'barHunger', v:G.hunger, c:['#6bcb77','#ffb800','#ff4444'] },
+    { id:'barHappy',  v:G.happy,  c:['#4d96ff','#ffb800','#ff4444'] },
+    { id:'barClean',  v:G.clean,  c:['#ffd93d','#ffb800','#ff4444'] },
+    { id:'barEnergy', v:G.energy, c:['#c77dff','#ffb800','#ff4444'] },
+  ];
+  bars.forEach(b=>{
+    const el = document.getElementById(b.id);
+    el.style.width = b.v+'%';
+    el.style.background = b.v>50 ? b.c[0] : b.v>25 ? b.c[1] : b.c[2];
+  });
+}
+
+function updatePoops() {
+  const row = document.getElementById('poopRow');
+  row.innerHTML = '💩'.repeat(Math.min(G.poops,5));
+}
+
+function updateStageUI() {
+  const badges = { egg:'🥚 ไข่', hatch:'🐣 ฟักไข่', child:'🌱 เด็ก', adult:'⭐ โต' };
+  const badge = document.getElementById('stageBadge');
+  badge.textContent = badges[G.stage] || '';
+
+  const age = document.getElementById('ageLabel');
+  const mins = Math.floor(G.ticks*5/60);
+  age.textContent = `${mins} นาที`;
+}
+
+function renderSleeping(on) {
+  const zzz = document.getElementById('zzzEl');
+  zzz.style.display = on ? 'block' : 'none';
+  if(on) animPet('sleep-anim');
+  else { document.getElementById('petEmoji').classList.remove('sleep-anim'); }
+}
+
+// ===================== HATCH =====================
+function doHatch() {
+  if(G.hatched) return;
+  G.hatched = true;
+  G.alive = true;
+  G.stage = 'hatch';
+
+  // Hide hatch screen
+  document.getElementById('hatchScreen').style.display = 'none';
+  document.getElementById('statsTop').style.display = 'grid';
+  document.getElementById('petStage').style.display = 'flex';
+  document.getElementById('btnZone').style.display = 'flex';
+
+  setEmoji(G.line.hatch);
+  showEvolveScreen('🥚 ➜ ' + G.line.hatch, G.line.hatch, '✨ ฟักออกมาแล้ว!', G.line.hatchName);
+
+  // Show DNA button for humans
+  if(G.line.isHuman) {
+    document.getElementById('dnaBtn').style.display = 'flex';
+    document.getElementById('dnaBadge').style.display = 'flex';
+  }
+
+  updateBars();
+  updatePoops();
+  updateStageUI();
+
+  G.tickInterval = setInterval(gameTick, 5000);
+}
+
+// ===================== EVOLVE =====================
+function tryEvolve() {
+  const { ticks, stage, line } = G;
+  if(stage === 'hatch' && ticks >= 12) {
+    // hatch -> child
+    G.stage = 'child';
+    if(line.isHuman) {
+      setEmoji(line.child || '👼🏻');
+      showEvolveScreen('🌱 เติบโต!', line.child||'👼🏻', 'ขั้น เด็กน้อย', line.name);
+    } else {
+      setEmoji(line.hatch);
+      showEvolveScreen('🌱 เติบโต!', line.hatch, 'ขั้น เด็ก', line.name);
+    }
+  }
+  else if(stage === 'child' && ticks >= 36) {
+    // child -> adult (or teen for human)
+    if(line.isHuman) {
+      G.stage = 'teen';
+      setEmoji(line.teen);
+      showEvolveScreen('🌟 โตขึ้นอีก!', line.teen, 'ขั้น วัยรุ่น', line.name);
+    } else {
+      evolveToAdult();
+    }
+  }
+  else if(stage === 'teen' && ticks >= 72) {
+    evolveToAdult();
+  }
+}
+
+function evolveToAdult() {
+  G.stage = 'adult';
+  const line = G.line;
+  let pool = line.adultDNA && G.dnaUsed ? line.adultDNA : line.adult;
+  if(!pool) pool = line.adult;
+  const chosen = rand(pool);
+  G.adultEmoji = chosen;
+  setEmoji(chosen);
+  const label = G.dnaUsed ? '🧬 DNA กลายพันธุ์!' : '⭐ เติบโตเต็มที่!';
+  showEvolveScreen(label, chosen, line.name + (G.dnaUsed?' (พิเศษ)':''), '');
+  // Hide DNA button once adult
+  document.getElementById('dnaBtn').style.display = 'none';
+}
+
+function showEvolveScreen(label, emoji, name, sub) {
+  const s = document.getElementById('evolveScreen');
+  document.getElementById('evolveEmoji').textContent = emoji;
+  document.getElementById('evolveLabel').textContent = label;
+  document.getElementById('evolveName').textContent = name + (sub?' - '+sub:'');
+  s.classList.add('show');
+  // flash particles
+  for(let i=0;i<5;i++) setTimeout(()=>flash(rand(['✨','⭐','🎉','💫']),20+Math.random()*60,20+Math.random()*60),i*120);
+}
+
+function closeEvolve() {
+  document.getElementById('evolveScreen').classList.remove('show');
+}
+
+// ===================== TICK =====================
+function gameTick() {
+  if(!G.alive || !G.hatched) return;
+  G.ticks++;
+
+  if(G.sleeping) {
+    G.energy = Math.min(100, G.energy + 18);
+    if(G.energy >= 100) {
+      G.sleeping = false;
+      renderSleeping(false);
+      showMsg('⭐ ตื่นนอนสดชื่นมาก!');
+    }
+  } else {
+    G.hunger  = Math.max(0, G.hunger  - (G.sick?4:2));
+    G.happy   = Math.max(0, G.happy   - (G.sick?3:1));
+    G.energy  = Math.max(0, G.energy  - 1);
+    G.clean   = Math.max(0, G.clean   - 0.8);
+
+    // Random poop
+    if(G.ticks % 10 === 0 && Math.random() < 0.55) {
+      G.poops = Math.min(5, G.poops + 1);
+      G.clean = Math.max(0, G.clean - 12);
+      showMsg('💩 มีอุจจาระ ทำความสะอาดด้วยนะ!');
+    }
+
+    // Random sick
+    if(!G.sick && G.clean < 20 && Math.random() < 0.18) {
+      G.sick = true;
+      animPet('sick-anim');
+      showMsg('🤒 ป่วยแล้ว! กด💊ด่วน!');
+    }
+
+    // Evolve check
+    tryEvolve();
+  }
+
+  // Death
+  if(G.hunger <= 0 || (G.sick && G.happy <= 0)) { doDie(); return; }
+
+  updateBars();
+  updatePoops();
+  updateStageUI();
+}
+
+// ===================== ACTIONS =====================
+function doFeed() {
+  if(!G.alive) return;
+  if(G.sleeping) { showMsg('😴 กำลังนอนอยู่!'); return; }
+  if(G.hunger >= 95) { showMsg('🍖 อิ่มแล้ว ไม่หิวเลย!'); return; }
+  G.hunger = Math.min(100, G.hunger + 30);
+  G.happy  = Math.min(100, G.happy + 5);
+  animPet('feed-anim');
+  flash('🍖'); flash('😋',60,50);
+  showMsg(rand(['😋 อร่อยมากเลย!','🍖 ขอบคุณนะ!','😊 หิวมากเลย ดีใจที่ให้กิน!']));
+  updateBars();
+}
+
+function doPlay() {
+  if(!G.alive) return;
+  if(G.sleeping) { showMsg('😴 กำลังนอน ไม่ยอมเล่น!'); return; }
+  if(G.energy < 15) { showMsg('😩 เหนื่อยมาก ให้นอนก่อน!'); return; }
+  if(G.sick) { showMsg('🤒 ป่วยอยู่ รักษาก่อนนะ!'); return; }
+  G.happy  = Math.min(100, G.happy + 28);
+  G.energy = Math.max(0, G.energy - 12);
+  G.hunger = Math.max(0, G.hunger - 5);
+  animPet('bounce-anim');
+  flash('🎉'); flash('⭐',60,50); flash('🎮',30,30);
+  showMsg(rand(['🎮 สนุกมากเลย!','⭐ เล่นด้วยกันอีกนะ!','🎉 ฮ้าๆ สนุกจัง!']));
+  updateBars();
+}
+
+function doClean() {
+  if(!G.alive) return;
+  if(G.poops === 0 && G.clean >= 90) { showMsg('✨ สะอาดอยู่แล้ว!'); return; }
+  G.poops = 0;
+  G.clean = Math.min(100, G.clean + 45);
+  animPet('bounce-anim');
+  flash('✨'); flash('🧼',60,40);
+  showMsg('🧹 สะอาดแล้ว ดีใจมากๆ!');
+  updateBars(); updatePoops();
+}
+
+function doSleep() {
+  if(!G.alive) return;
+  if(G.sleeping) { showMsg('💤 กำลังนอนอยู่แล้ว!'); return; }
+  G.sleeping = true;
+  renderSleeping(true);
+  showMsg('💤 กำลังนอนหลับ... ฝันดีนะ!');
+}
+
+function doHeal() {
+  if(!G.alive) return;
+  if(G.sleeping) return;
+  if(!G.sick) { showMsg('💊 ไม่ได้ป่วยอะไร!'); return; }
+  G.sick = false;
+  G.happy = Math.min(100, G.happy + 20);
+  document.getElementById('petEmoji').classList.remove('sick-anim');
+  flash('💊'); flash('❤️‍🩹',60,50);
+  showMsg('💊 หายป่วยแล้ว! ดีใจมากๆ!');
+  updateBars();
+}
+
+function doDNA() {
+  if(!G.alive || G.sleeping || G.stage === 'adult') return;
+  if(G.dnaUsed) { showMsg('🧬 ใช้ไปแล้ว รอโตเต็มที่!'); return; }
+  G.dnaUsed = true;
+  document.getElementById('dnaBadge').style.display = 'none';
+  flash('🧬',50,50); flash('✨',30,40); flash('💫',70,60);
+  showMsg('🧬 DNA กระตุ้นแล้ว! รอดูว่าจะออกมาเป็นอะไร...',4000);
+}
+
+// ===================== DEATH =====================
+function doDie() {
+  G.alive = false;
+  clearInterval(G.tickInterval);
+  const mins = Math.floor(G.ticks*5/60);
+  document.getElementById('deathMsg').innerHTML = `<b>${G.currentEmoji}</b> จากไปแล้ว...<br>สายพันธุ์: ${G.line.name}`;
+  document.getElementById('deathAge').textContent = `อยู่กับคุณได้ ${mins} นาที`;
+  document.getElementById('deathScreen').classList.add('show');
+}
+
+// ===================== RESTART =====================
+function restartGame() {
+  clearInterval(G.tickInterval);
+  document.getElementById('deathScreen').classList.remove('show');
+  document.getElementById('evolveScreen').classList.remove('show');
+  document.getElementById('statsTop').style.display = 'none';
+  document.getElementById('petStage').style.display = 'none';
+  document.getElementById('btnZone').style.display = 'none';
+  document.getElementById('hatchScreen').style.display = 'flex';
+  document.getElementById('dnaBtn').style.display = 'none';
+  document.getElementById('msgBox').style.display = 'none';
+  document.getElementById('poopRow').innerHTML = '';
+  document.getElementById('zzzEl').style.display = 'none';
+  document.getElementById('petEmoji').className = 'pet-emoji';
+  initGame();
+}
+
+// ===================== INIT =====================
+initGame();
+document.getElementById('hatchScreen').addEventListener('click', doHatch);
+document.getElementById('screen').addEventListener('click', function(e){
+  if(document.getElementById('hatchScreen').style.display !== 'none') doHatch();
+});
+</script>
+</body>
+</html>
